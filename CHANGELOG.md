@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-02
+
 ### Added
 
 - Gladys messages on the iPhone through Prowl: each user enters an API key of
@@ -26,4 +28,5 @@ the notes of the version's GitHub Release.
   them.
 - English, French, German and Spanish.
 
-[Unreleased]: https://github.com/guim31/gladys-prowl/commits/main
+[Unreleased]: https://github.com/guim31/gladys-prowl/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-prowl/releases/tag/v1.0.0
