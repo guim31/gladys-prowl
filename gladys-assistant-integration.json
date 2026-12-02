@@ -1,177 +1,757 @@
 {
   "manifest_version": 1,
-  "type": "device",
-  "name": "Demo Devices Template",
+  "type": "communication",
+  "name": "Prowl",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Gladys messages and scene notifications on your iPhone with the Prowl app.",
+    "fr": "Les messages de Gladys et des notifications de scène sur votre iPhone avec l'appli Prowl.",
+    "de": "Gladys-Nachrichten und Szenen-Benachrichtigungen auf deinem iPhone mit der Prowl-App.",
+    "es": "Mensajes de Gladys y notificaciones de escenas en su iPhone con la aplicación Prowl."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-prowl:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-prowl/main/cover.png",
+  "categories": ["notifications"],
+  "transports": ["cloud"],
+  "messaging": {
+    "receive": false
+  },
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Connect your iPhone",
+        "fr": "Connecter votre iPhone",
+        "de": "Dein iPhone verbinden",
+        "es": "Conectar su iPhone"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Install the Prowl app on the iPhone, sign in, then create an API key on prowlapp.com (Settings → API keys) and paste it below. Each Gladys user can also enter their own key in the \"My account\" block.",
+        "fr": "Installez l'appli Prowl sur l'iPhone, connectez-vous, puis créez une clé API sur prowlapp.com (Settings → API keys) et collez-la ci-dessous. Chaque utilisateur de Gladys peut aussi saisir sa propre clé dans le bloc « Mon compte ».",
+        "de": "Installiere die Prowl-App auf dem iPhone, melde dich an, erstelle dann auf prowlapp.com einen API-Schlüssel (Settings → API keys) und füge ihn unten ein. Jeder Gladys-Benutzer kann im Block „Mein Konto“ auch seinen eigenen Schlüssel angeben.",
+        "es": "Instale la aplicación Prowl en el iPhone, inicie sesión, cree una clave API en prowlapp.com (Settings → API keys) y péguela a continuación. Cada usuario de Gladys también puede indicar su propia clave en el bloque «Mi cuenta»."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://apps.apple.com/app/prowl-easy-push-notifications/id320876271",
+          "label": {
+            "en": "Prowl on the App Store",
+            "fr": "Prowl sur l'App Store",
+            "de": "Prowl im App Store",
+            "es": "Prowl en la App Store"
+          }
+        },
+        {
+          "url": "https://www.prowlapp.com/",
+          "label": {
+            "en": "Prowl website (API keys)",
+            "fr": "Site de Prowl (clés API)",
+            "de": "Prowl-Website (API-Schlüssel)",
+            "es": "Sitio de Prowl (claves API)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "api_keys",
+      "type": "secret",
+      "label": {
+        "en": "API keys for scenes",
+        "fr": "Clés API pour les scènes",
+        "de": "API-Schlüssel für Szenen",
+        "es": "Claves API para escenas"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Used by the scene action and the test. Several people: separate their keys (40 characters each) with commas.",
+        "fr": "Utilisées par l'action de scène et le test. Plusieurs personnes : séparez leurs clés (40 caractères chacune) par des virgules.",
+        "de": "Für die Szenenaktion und den Test. Mehrere Personen: Trenne ihre Schlüssel (je 40 Zeichen) durch Kommas.",
+        "es": "Las usan la acción de escena y la prueba. Varias personas: separe sus claves (40 caracteres cada una) con comas."
+      },
+      "required": false
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "application",
+      "type": "string",
+      "label": {
+        "en": "Application name",
+        "fr": "Nom de l'application",
+        "de": "Name der Anwendung",
+        "es": "Nombre de la aplicación"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "Shown above each notification; Prowl groups the notifications by this name.",
+        "fr": "Affiché au-dessus de chaque notification ; Prowl regroupe les notifications sous ce nom.",
+        "de": "Wird über jeder Benachrichtigung angezeigt; Prowl gruppiert die Benachrichtigungen unter diesem Namen.",
+        "es": "Se muestra encima de cada notificación; Prowl agrupa las notificaciones con este nombre."
+      },
+      "placeholder": {
+        "en": "Gladys",
+        "fr": "Gladys",
+        "de": "Gladys",
+        "es": "Gladys"
+      },
       "required": false,
-      "default": "celsius",
+      "default": "Gladys"
+    },
+    {
+      "key": "default_priority",
+      "type": "select",
+      "label": {
+        "en": "Default priority",
+        "fr": "Priorité par défaut",
+        "de": "Standardpriorität",
+        "es": "Prioridad predeterminada"
+      },
+      "description": {
+        "en": "The Prowl app decides what each priority does (sound, Do Not Disturb); Emergency can bypass quiet hours.",
+        "fr": "L'appli Prowl décide de l'effet de chaque priorité (son, Ne pas déranger) ; Urgence peut passer les heures calmes.",
+        "de": "Die Prowl-App bestimmt, was jede Priorität bewirkt (Ton, Nicht stören); Notfall kann Ruhezeiten umgehen.",
+        "es": "La aplicación Prowl decide el efecto de cada prioridad (sonido, No molestar); Emergencia puede saltarse las horas de silencio."
+      },
+      "required": false,
+      "default": "normal",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "very_low",
+          "label": {
+            "en": "Very low",
+            "fr": "Très basse",
+            "de": "Sehr niedrig",
+            "es": "Muy baja"
+          }
+        },
+        {
+          "value": "moderate",
+          "label": {
+            "en": "Moderate",
+            "fr": "Modérée",
+            "de": "Mäßig",
+            "es": "Moderada"
+          }
+        },
+        {
+          "value": "normal",
+          "label": {
+            "en": "Normal",
+            "fr": "Normale",
+            "de": "Normal",
+            "es": "Normal"
+          }
+        },
+        {
+          "value": "high",
+          "label": {
+            "en": "High",
+            "fr": "Haute",
+            "de": "Hoch",
+            "es": "Alta"
+          }
+        },
+        {
+          "value": "emergency",
+          "label": {
+            "en": "Emergency",
+            "fr": "Urgence",
+            "de": "Notfall",
+            "es": "Emergencia"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "provider_key",
+      "type": "secret",
+      "label": {
+        "en": "Provider key (optional)",
+        "fr": "Clé fournisseur (facultative)",
+        "de": "Anbieterschlüssel (optional)",
+        "es": "Clave de proveedor (opcional)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Only if you registered one on prowlapp.com: it raises the quota of 1,000 calls per hour. Empty: none.",
+        "fr": "Seulement si vous en avez enregistré une sur prowlapp.com : elle relève le quota de 1 000 appels par heure. Vide : aucune.",
+        "de": "Nur wenn du einen auf prowlapp.com registriert hast: Er erhöht das Kontingent von 1.000 Aufrufen pro Stunde. Leer: keiner.",
+        "es": "Solo si ha registrado una en prowlapp.com: aumenta la cuota de 1000 llamadas por hora. Vacío: ninguna."
+      },
+      "required": false
+    },
+    {
+      "key": "quota_alert",
+      "type": "number",
+      "label": {
+        "en": "Quota alert threshold",
+        "fr": "Seuil d'alerte du quota",
+        "de": "Warnschwelle des Kontingents",
+        "es": "Umbral de alerta de la cuota"
+      },
+      "description": {
+        "en": "The \"Prowl quota low\" trigger fires when the calls left this hour drop to this number. 0: never.",
+        "fr": "Le déclencheur « Quota Prowl bas » se déclenche quand les appels restants de l'heure tombent à ce nombre. 0 : jamais.",
+        "de": "Der Auslöser „Prowl-Kontingent niedrig“ wird ausgelöst, wenn die verbleibenden Aufrufe der Stunde auf diese Zahl fallen. 0: nie.",
+        "es": "El disparador «Cuota de Prowl baja» se activa cuando las llamadas restantes de la hora bajan a este número. 0: nunca."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 100,
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the integration texts",
+        "fr": "Langue des textes de l'intégration",
+        "de": "Sprache der Texte der Integration",
+        "es": "Idioma de los textos de la integración"
+      },
+      "description": {
+        "en": "Used for the errors of the scene action, the test notification and the note added to messages.",
+        "fr": "Pour les erreurs de l'action de scène, la notification de test et la mention ajoutée aux messages.",
+        "de": "Für die Fehler der Szenenaktion, die Testbenachrichtigung und den Hinweis in den Nachrichten.",
+        "es": "Para los errores de la acción de escena, la notificación de prueba y la nota añadida a los mensajes."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
+    }
+  ],
+  "contact_schema": [
+    {
+      "key": "account",
+      "type": "section",
+      "label": {
+        "en": "Your Prowl notifications",
+        "fr": "Vos notifications Prowl",
+        "de": "Deine Prowl-Benachrichtigungen",
+        "es": "Sus notificaciones Prowl"
+      },
+      "description": {
+        "en": "To receive on your iPhone the messages Gladys sends you, paste an API key of YOUR Prowl account (prowlapp.com, Settings → API keys). Leave it empty to receive nothing.",
+        "fr": "Pour recevoir sur votre iPhone les messages que Gladys vous envoie, collez une clé API de VOTRE compte Prowl (prowlapp.com, Settings → API keys). Laissez vide pour ne rien recevoir.",
+        "de": "Um die Nachrichten von Gladys auf deinem iPhone zu erhalten, füge einen API-Schlüssel DEINES Prowl-Kontos ein (prowlapp.com, Settings → API keys). Leer lassen, um nichts zu erhalten.",
+        "es": "Para recibir en su iPhone los mensajes que Gladys le envía, pegue una clave API de SU cuenta Prowl (prowlapp.com, Settings → API keys). Déjelo vacío para no recibir nada."
+      }
+    },
+    {
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "Your API key",
+        "fr": "Votre clé API",
+        "de": "Dein API-Schlüssel",
+        "es": "Su clave API"
+      },
+      "placeholder": {
+        "en": "40 characters, from prowlapp.com",
+        "fr": "40 caractères, depuis prowlapp.com",
+        "de": "40 Zeichen, von prowlapp.com",
+        "es": "40 caracteres, de prowlapp.com"
+      },
+      "required": false
+    },
+    {
+      "key": "priority",
+      "type": "select",
+      "label": {
+        "en": "Priority of your messages",
+        "fr": "Priorité de vos messages",
+        "de": "Priorität deiner Nachrichten",
+        "es": "Prioridad de sus mensajes"
+      },
+      "required": false,
+      "options": [
+        {
+          "value": "default",
+          "label": {
+            "en": "Default of the integration",
+            "fr": "Par défaut de l'intégration",
+            "de": "Standard der Integration",
+            "es": "Predeterminado de la integración"
+          }
+        },
+        {
+          "value": "very_low",
+          "label": {
+            "en": "Very low",
+            "fr": "Très basse",
+            "de": "Sehr niedrig",
+            "es": "Muy baja"
+          }
+        },
+        {
+          "value": "moderate",
+          "label": {
+            "en": "Moderate",
+            "fr": "Modérée",
+            "de": "Mäßig",
+            "es": "Moderada"
+          }
+        },
+        {
+          "value": "normal",
+          "label": {
+            "en": "Normal",
+            "fr": "Normale",
+            "de": "Normal",
+            "es": "Normal"
+          }
+        },
+        {
+          "value": "high",
+          "label": {
+            "en": "High",
+            "fr": "Haute",
+            "de": "Hoch",
+            "es": "Alta"
+          }
+        },
+        {
+          "value": "emergency",
+          "label": {
+            "en": "Emergency",
+            "fr": "Urgence",
+            "de": "Notfall",
+            "es": "Emergencia"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Send a test notification",
+        "fr": "Envoyer une notification de test",
+        "de": "Testbenachrichtigung senden",
+        "es": "Enviar una notificación de prueba"
+      },
+      "description": {
+        "en": "Sends a notification to the API keys for scenes, and shows the calls left this hour.",
+        "fr": "Envoie une notification aux clés API pour les scènes, et affiche les appels restants de l'heure.",
+        "de": "Sendet eine Benachrichtigung an die API-Schlüssel für Szenen und zeigt die verbleibenden Aufrufe der Stunde.",
+        "es": "Envía una notificación a las claves API para escenas y muestra las llamadas restantes de la hora."
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "delivery_failed",
+      "label": {
+        "en": "Prowl notification not sent",
+        "fr": "Notification Prowl non envoyée",
+        "de": "Prowl-Benachrichtigung nicht gesendet",
+        "es": "Notificación Prowl no enviada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A message could not be sent. At most once per reason every 15 minutes.",
+        "fr": "Un message n'a pas pu être envoyé. Au plus une fois par raison toutes les 15 minutes.",
+        "de": "Eine Nachricht konnte nicht gesendet werden. Höchstens einmal pro Grund alle 15 Minuten.",
+        "es": "No se ha podido enviar un mensaje. Como máximo una vez por motivo cada 15 minutos."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "key": "reason",
+          "type": "multi_select",
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          },
+          "options": [
+            {
+              "value": "unreachable",
+              "label": {
+                "en": "Prowl unreachable",
+                "fr": "Prowl injoignable",
+                "de": "Prowl nicht erreichbar",
+                "es": "Prowl inaccesible"
+              }
+            },
+            {
+              "value": "key",
+              "label": {
+                "en": "API key missing or refused",
+                "fr": "Clé API absente ou refusée",
+                "de": "API-Schlüssel fehlt oder abgelehnt",
+                "es": "Clave API ausente o rechazada"
+              }
+            },
+            {
+              "value": "quota",
+              "label": {
+                "en": "Hourly quota reached",
+                "fr": "Quota horaire atteint",
+                "de": "Stundenkontingent erreicht",
+                "es": "Cuota horaria alcanzada"
+              }
+            },
+            {
+              "value": "configuration",
+              "label": {
+                "en": "Provider key refused",
+                "fr": "Clé fournisseur refusée",
+                "de": "Anbieterschlüssel abgelehnt",
+                "es": "Clave de proveedor rechazada"
+              }
+            },
+            {
+              "value": "rejected",
+              "label": {
+                "en": "Message refused",
+                "fr": "Message refusé",
+                "de": "Nachricht abgelehnt",
+                "es": "Mensaje rechazado"
+              }
+            }
+          ]
         },
         {
-          "key": "target",
+          "key": "origin",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Sent by",
+            "fr": "Envoyé par",
+            "de": "Gesendet von",
+            "es": "Enviado por"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "gladys_message",
+              "label": {
+                "en": "A Gladys message",
+                "fr": "Un message de Gladys",
+                "de": "Eine Gladys-Nachricht",
+                "es": "Un mensaje de Gladys"
+              }
+            },
+            {
+              "value": "scene_action",
+              "label": {
+                "en": "The Prowl scene action",
+                "fr": "L'action de scène Prowl",
+                "de": "Die Prowl-Szenenaktion",
+                "es": "La acción de escena Prowl"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "reason",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
+        },
+        {
+          "key": "origin",
+          "type": "string",
+          "label": {
+            "en": "Sent by",
+            "fr": "Envoyé par",
+            "de": "Gesendet von",
+            "es": "Enviado por"
+          }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": {
+            "en": "Error",
+            "fr": "Erreur",
+            "de": "Fehler",
+            "es": "Error"
+          }
+        }
+      ]
+    },
+    {
+      "key": "quota_low",
+      "label": {
+        "en": "Prowl quota low",
+        "fr": "Quota Prowl bas",
+        "de": "Prowl-Kontingent niedrig",
+        "es": "Cuota de Prowl baja"
+      },
+      "description": {
+        "en": "The calls left this hour dropped to the threshold of the configuration. Once, until the quota recovers.",
+        "fr": "Les appels restants de l'heure sont tombés au seuil de la configuration. Une fois, jusqu'à ce que le quota remonte.",
+        "de": "Die verbleibenden Aufrufe der Stunde sind auf die Schwelle der Konfiguration gefallen. Einmal, bis sich das Kontingent erholt.",
+        "es": "Las llamadas restantes de la hora han bajado al umbral de la configuración. Una vez, hasta que la cuota se recupere."
+      },
+      "variables": [
+        {
+          "key": "remaining",
+          "type": "number",
+          "label": {
+            "en": "Calls left",
+            "fr": "Appels restants",
+            "de": "Verbleibende Aufrufe",
+            "es": "Llamadas restantes"
+          }
+        },
+        {
+          "key": "limit",
+          "type": "number",
+          "label": {
+            "en": "Hourly limit",
+            "fr": "Limite horaire",
+            "de": "Stundenlimit",
+            "es": "Límite por hora"
+          }
+        },
+        {
+          "key": "reset_minutes",
+          "type": "number",
+          "label": {
+            "en": "Minutes before the reset",
+            "fr": "Minutes avant la remise à zéro",
+            "de": "Minuten bis zum Zurücksetzen",
+            "es": "Minutos hasta el reinicio"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "send_notification",
+      "label": {
+        "en": "Send a Prowl notification",
+        "fr": "Envoyer une notification Prowl",
+        "de": "Prowl-Benachrichtigung senden",
+        "es": "Enviar una notificación Prowl"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "With title, priority and link, to the API keys for scenes.",
+        "fr": "Avec titre, priorité et lien, aux clés API pour les scènes.",
+        "de": "Mit Titel, Priorität und Link, an die API-Schlüssel für Szenen.",
+        "es": "Con título, prioridad y enlace, a las claves API para escenas."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Message",
+            "fr": "Message",
+            "de": "Nachricht",
+            "es": "Mensaje"
+          },
           "required": true
+        },
+        {
+          "key": "priority",
+          "type": "select",
+          "label": {
+            "en": "Priority",
+            "fr": "Priorité",
+            "de": "Priorität",
+            "es": "Prioridad"
+          },
+          "required": false,
+          "options": [
+            {
+              "value": "default",
+              "label": {
+                "en": "Default of the integration",
+                "fr": "Par défaut de l'intégration",
+                "de": "Standard der Integration",
+                "es": "Predeterminado de la integración"
+              }
+            },
+            {
+              "value": "very_low",
+              "label": {
+                "en": "Very low",
+                "fr": "Très basse",
+                "de": "Sehr niedrig",
+                "es": "Muy baja"
+              }
+            },
+            {
+              "value": "moderate",
+              "label": {
+                "en": "Moderate",
+                "fr": "Modérée",
+                "de": "Mäßig",
+                "es": "Moderada"
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "en": "Normal",
+                "fr": "Normale",
+                "de": "Normal",
+                "es": "Normal"
+              }
+            },
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Haute",
+                "de": "Hoch",
+                "es": "Alta"
+              }
+            },
+            {
+              "value": "emergency",
+              "label": {
+                "en": "Emergency",
+                "fr": "Urgence",
+                "de": "Notfall",
+                "es": "Emergencia"
+              }
+            }
+          ]
+        },
+        {
+          "key": "url",
+          "type": "string",
+          "label": {
+            "en": "Link opened by a tap",
+            "fr": "Lien ouvert d'un toucher",
+            "de": "Link beim Antippen",
+            "es": "Enlace abierto al tocar"
+          }
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "delivered",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Notification sent",
+            "fr": "Notification envoyée",
+            "de": "Benachrichtigung gesendet",
+            "es": "Notificación enviada"
+          }
+        },
+        {
+          "key": "sent_count",
+          "type": "number",
+          "label": {
+            "en": "Keys reached",
+            "fr": "Clés atteintes",
+            "de": "Erreichte Schlüssel",
+            "es": "Claves alcanzadas"
+          }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": {
+            "en": "Error",
+            "fr": "Erreur",
+            "de": "Fehler",
+            "es": "Error"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "prowl",
+      "label": {
+        "en": "Prowl",
+        "fr": "Prowl",
+        "de": "Prowl",
+        "es": "Prowl"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "API status, calls left this hour, notifications of the day and the last scene ones.",
+        "fr": "État de l'API, appels restants, notifications du jour et dernières notifications des scènes.",
+        "de": "API-Status, verbleibende Aufrufe, heutige und letzte Szenen-Benachrichtigungen.",
+        "es": "Estado de la API, llamadas restantes, notificaciones de hoy y últimas de escenas."
+      },
+      "icon": "bell",
+      "action_timeout_seconds": 30,
+      "settings": [
+        {
+          "key": "show_recent",
+          "type": "boolean",
+          "label": {
+            "en": "Show the last scene notifications",
+            "fr": "Afficher les dernières notifications des scènes",
+            "de": "Letzte Szenen-Benachrichtigungen anzeigen",
+            "es": "Mostrar las últimas notificaciones de escenas"
+          },
+          "required": false,
+          "default": true
+        },
+        {
+          "key": "show_test_button",
+          "type": "boolean",
+          "label": {
+            "en": "Show the test button",
+            "fr": "Afficher le bouton de test",
+            "de": "Test-Schaltfläche anzeigen",
+            "es": "Mostrar el botón de prueba"
+          },
+          "required": false,
+          "default": true
+        }
+      ]
     }
   ]
 }

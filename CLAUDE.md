@@ -16,8 +16,8 @@ its only runtime dependency. It started from the official JavaScript template.
 ```bash
 npm install
 npm test                                  # node --test, the built-in runner
-node --test test/devices.test.js          # one file
-node --test --test-name-pattern "plug"    # tests whose name matches
+node --test test/app.test.js              # one file
+node --test --test-name-pattern "scene"   # tests whose name matches
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
 npm run format                            # Prettier, fix in place
@@ -32,15 +32,20 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+src/app.js                        the integration: Gladys messages, scene action, test action,
+                                  widget, key verification, quota, triggers
+src/prowl/client.js               Prowl API v2 (/verify, /add), RateLimit header, error kinds
+src/prowl/message.js              Gladys message / scene fields → notification fields (headline,
+                                  description, priority, link)
+src/prowl/http.js                 the one network function (node:https, JSON, global deadline)
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults), priorities,
+                                  API key parsing
+src/history.js, src/store.js      API state, quota, widget statistics, saved under /data
+src/texts.js, src/widgets.js      four-language texts; the dashboard widget
+gladys-assistant-integration.json manifest: config, contact_schema, actions, triggers, widget
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and an in-memory
+                                  Prowl API (test/helpers/fakeProwl.js, test/fixtures/prowl)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -78,10 +83,39 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** is in four languages (English, French, German,
+  Spanish): action messages, manifest texts, and `docs/*.md`, kept in sync.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
+
+## Prowl
+
+- **API v2** (`https://api.prowl.app/2`, JSON, OpenAPI at
+  `https://www.prowlapp.com/2/openapi.yaml`), not the legacy XML API of
+  `api.prowlapp.com/publicapi` (still up, answers `<error code="401">`). v2
+  gives one result per key in `/add`, an `idempotency-key` header, and the
+  quota in every answer: `ratelimit: limit=1000, remaining=997, reset=3584`
+  (reset in seconds). Checked on 2026-12-02 with invented keys.
+- `/add` **requires `event`** (the headline): v1 accepted a description
+  alone, v2 answers 400 `Missing field: event`. Without a title, the first
+  line of the text is the event and the rest the description.
+- Priorities are names in v2 (`very_low`, `moderate`, `normal`, `high`,
+  `emergency`); the v1 numbers -2..2 are still accepted from scene variables.
+- Keys: 40 lowercase hex characters (`^[0-9a-f]{40}$`), anything else is a 400
+  `invalid_parameters`. Every call counts in the quota, failed ones included
+  (a refused key too); the provider-key refusal (401
+  `invalid_provider_key`) is the one answer without the `ratelimit` header.
+  All keys refused: 401 `invalid_api_key`; some refused (per the OpenAPI, not seen): 200 with
+  `status: "error"` per key.
+- Quota: 1,000 calls per rolling hour per IP address, shared with every
+  other Prowl client of the household. So: no periodic check; verification
+  only when the configuration is applied (not on a reconnection with the same
+  configuration), retries only while Prowl does not answer.
+- A communication integration has no device: the "status device" of the
+  brief (calls left, last sent) is the widget, the connection status and the
+  `quota_low` trigger.
+- The scene action sends to the configured keys; a personal message only to
+  the key of "My account", never to the shared keys.
 
 ---
 

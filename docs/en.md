@@ -1,61 +1,148 @@
-# Demo Devices Template
+# Prowl
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Receive the messages of Gladys on your iPhone with [Prowl](https://www.prowlapp.com),
+the push notification app for iOS: the messages of your scenes, the answers of
+Gladys and its system messages, plus notifications with a title, a priority and
+a link from your scenes.
 
-## What you get
+> **Developed without the hardware: feedback welcome.** This integration was
+> tested against the real Prowl API (refused keys, validation errors, quota
+> header) but without a Prowl account, an iPhone nor a real Gladys
+> installation: the successful sending was tested against a simulated API
+> built from Prowl's official description. If something does not work as
+> described, please say so on the
+> [Gladys forum](https://community.gladysassistant.com) or in the
+> [issues](https://github.com/guim31/gladys-prowl/issues).
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## What you need
 
-## Configuration
+- Gladys Assistant 5.1.0 or later, with Internet access.
+- The **Prowl** app on each iPhone (or iPad) that receives the notifications,
+  from the App Store, signed in to a Prowl account.
+- An **API key** of each Prowl account: on [prowlapp.com](https://www.prowlapp.com),
+  sign in, then **Settings → API keys**, and generate one. A key has 40
+  characters (digits and letters a to f). Create one key per use: you can
+  revoke it later without touching the others.
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+## Set up
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+Install the integration from **Integrations → Install from GitHub** with the
+address `https://github.com/guim31/gladys-prowl`, then fill in its
+Configuration screen:
 
-## Actions
+- **API keys for scenes**: the keys of the people who receive the scene
+  notifications and the test. Several people: separate their keys with commas.
+  Empty: only the personal keys of "My account" are used.
+- **Application name**: shown above each notification; Prowl groups the
+  notifications by this name (Gladys by default).
+- **Default priority**: the priority of the notifications when nothing else is
+  chosen (see below).
+- **Provider key (optional)**: only if you registered one on prowlapp.com; it
+  raises the quota of 1,000 calls per hour. Leave it empty otherwise.
+- **Quota alert threshold**: the "Prowl quota low" trigger fires when the calls
+  left this hour drop to this number (100 by default, 0: never).
+- **Language of the integration texts**: the errors of the scene action, the
+  test notification and the note added to a message whose image could not
+  follow.
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+When you save, the integration verifies each key with Prowl: the connection
+status of the page says whether they are accepted. Then click **Send a test notification**: a notification goes to the API keys for scenes, and the
+answer says how many calls are left this hour.
 
-## Scenes
+**My account**: each Gladys user decides in the "My account" block of the
+integration's page whether they receive the messages Gladys sends them:
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+- **Your API key**: a key of YOUR Prowl account. Leave it empty to receive
+  nothing.
+- **Priority of your messages**: "Default of the integration" or a priority of
+  your own.
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+The messages Gladys sends to a user go to that user's key only, never to the
+API keys for scenes.
+
+**Priorities**: Prowl has five, from Very low to Emergency. What each one does
+(sound, vibration, Do Not Disturb) is set in the Prowl app; Emergency can be
+allowed to bypass quiet hours there.
+
+## What Gladys sends
+
+- **Messages to a user**: a scene action "Send a message", the answers of
+  Gladys, its system messages. The first line becomes the headline of the
+  notification, the rest its text.
+- **Images**: Prowl shows no image. When Gladys sends a camera image, the text
+  goes with a note saying the image was not sent.
+- **Lengths**: Prowl takes a headline of 1,024 bytes and a text of 10,000
+  bytes; a longer text is cut with "…".
 
 ## Dashboard
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+The **Prowl** widget shows:
+
+- whether the Prowl API answers;
+- the calls left in the hourly quota of Prowl, in orange once they reach the
+  alert threshold, in red at zero;
+- the time of the last notification sent;
+- the notifications sent and failed today, and the reason of the last failure;
+- the last notifications sent by scenes (the messages Gladys sends to one user
+  are counted, never listed: the widget is seen by the whole household);
+- a **Send a test** button.
+
+The widget settings hide the list and the button.
+
+## Scenes
+
+### Triggers
+
+- **Prowl notification not sent**: a message could not be sent. Filter on the
+  reason (Prowl unreachable, API key missing or refused, hourly quota reached,
+  provider key refused, message refused) and on what sent it (a Gladys message
+  or the Prowl scene action). Variables: reason, sent by, error. At most once
+  per reason every 15 minutes.
+- **Prowl quota low**: the calls left this hour dropped to the threshold of the
+  configuration. It fires once, then again only after the quota has recovered.
+  Variables: calls left, hourly limit, minutes before the reset.
+
+### Actions
+
+- **Send a Prowl notification**: a title, a message, a priority and a link
+  opened by a tap (`https://…`, or `tel:`, `mailto:`, `sms:`, `maps:`,
+  `shortcuts:`), to the API keys for scenes, in one call. The scene can then
+  test its outputs: notification sent, keys reached, error. Without a title,
+  the first line of the message is the headline.
+
+### Scene ideas
+
+- Door opened while nobody is home: a notification with the Emergency
+  priority and a link to the camera.
+- Washing machine done: a notification with the Moderate priority.
+- "Prowl notification not sent" with the reason "Prowl unreachable": send the
+  message through another channel (Telegram, e-mail).
+- "Prowl quota low": warn by another channel that a scene is sending too many
+  notifications.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **"API key refused by Prowl"**: the key was revoked or mistyped. Copy it
+  again from prowlapp.com (Settings → API keys).
+- **"an API key is not 40 hexadecimal characters"**: a key was cut or
+  contains another character; spaces and commas only separate keys.
+- **"Prowl quota reached"**: more than 1,000 calls in the last hour from the
+  address of your Internet connection, other programs using Prowl included.
+  Wait, or register a provider key.
+- **"Prowl does not answer"**: check the Internet access of Gladys. The
+  integration retries 30 seconds later, then every 15 minutes, and the next
+  notification sent brings the status back.
+- **No notification on the iPhone although the test succeeds**: check the
+  notification settings of the Prowl app and of iOS, and the priority filters
+  of the app.
+
+## Limits
+
+- Sending only: Prowl cannot carry an answer back to Gladys.
+- No image, no sound chosen per notification: the Prowl app decides.
+- Prowl allows 1,000 calls per hour per Internet address; each notification
+  counts as one call (whatever the number of keys), each key verification as
+  one too. Once the keys are verified, the integration only calls Prowl again
+  on its own after Prowl failed to answer or ran out of quota.
+- The integration uses the current Prowl API (version 2, `api.prowl.app`).
+- Not affiliated with Prowl.

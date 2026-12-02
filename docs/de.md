@@ -1,0 +1,161 @@
+# Prowl
+
+Empfange die Nachrichten von Gladys auf deinem iPhone mit [Prowl](https://www.prowlapp.com),
+der Push-Benachrichtigungs-App für iOS: die Nachrichten deiner Szenen, die
+Antworten von Gladys und ihre Systemnachrichten, dazu Benachrichtigungen mit
+Titel, Priorität und Link aus deinen Szenen.
+
+> **Ohne die Hardware entwickelt: Rückmeldungen willkommen.** Diese Integration
+> wurde gegen die echte Prowl-API getestet (abgelehnte Schlüssel,
+> Validierungsfehler, Kontingent-Header), aber ohne Prowl-Konto, ohne iPhone
+> und ohne echte Gladys-Installation: Das erfolgreiche Senden wurde gegen eine
+> simulierte API nach der offiziellen Beschreibung von Prowl getestet. Wenn
+> etwas nicht wie beschrieben funktioniert, sag es bitte im
+> [Gladys-Forum](https://community.gladysassistant.com) oder in den
+> [Issues](https://github.com/guim31/gladys-prowl/issues).
+
+## Was du brauchst
+
+- Gladys Assistant 5.1.0 oder neuer, mit Internetzugang.
+- Die **Prowl**-App auf jedem iPhone (oder iPad), das die Benachrichtigungen
+  empfängt, aus dem App Store, mit einem Prowl-Konto angemeldet.
+- Einen **API-Schlüssel** jedes Prowl-Kontos: Melde dich auf
+  [prowlapp.com](https://www.prowlapp.com) an, dann **Settings → API keys**, und
+  erzeuge einen. Ein Schlüssel hat 40 Zeichen (Ziffern und Buchstaben a bis f).
+  Erstelle einen Schlüssel pro Verwendung: Du kannst ihn später widerrufen, ohne
+  die anderen anzufassen.
+
+## Einrichtung
+
+Installiere die Integration über **Integrationen → Von GitHub installieren** mit
+der Adresse `https://github.com/guim31/gladys-prowl` und fülle dann ihren
+Konfigurationsbildschirm aus:
+
+- **API-Schlüssel für Szenen**: die Schlüssel der Personen, die die
+  Szenen-Benachrichtigungen und den Test erhalten. Mehrere Personen: Trenne ihre
+  Schlüssel durch Kommas. Leer: Nur die persönlichen Schlüssel aus „Mein Konto“
+  werden genutzt.
+- **Name der Anwendung**: wird über jeder Benachrichtigung angezeigt; Prowl
+  gruppiert die Benachrichtigungen unter diesem Namen (standardmäßig Gladys).
+- **Standardpriorität**: die Priorität der Benachrichtigungen, wenn nichts
+  anderes gewählt ist (siehe unten).
+- **Anbieterschlüssel (optional)**: nur wenn du einen auf prowlapp.com
+  registriert hast; er erhöht das Kontingent von 1.000 Aufrufen pro Stunde.
+  Sonst leer lassen.
+- **Warnschwelle des Kontingents**: Der Auslöser „Prowl-Kontingent niedrig“
+  wird ausgelöst, wenn die verbleibenden Aufrufe der Stunde auf diese Zahl
+  fallen (standardmäßig 100, 0: nie).
+- **Sprache der Texte der Integration**: die Fehler der Szenenaktion, die
+  Testbenachrichtigung und der Hinweis in einer Nachricht, deren Bild nicht
+  mitgesendet werden konnte.
+
+Beim Speichern prüft die Integration jeden Schlüssel bei Prowl: Der
+Verbindungsstatus der Seite zeigt, ob sie akzeptiert werden. Klicke dann auf
+**Testbenachrichtigung senden**: Eine Benachrichtigung geht an die
+API-Schlüssel für Szenen, und die Antwort zeigt, wie viele Aufrufe in dieser
+Stunde übrig sind.
+
+**Mein Konto**: Jeder Gladys-Benutzer entscheidet im Block „Mein Konto“ der
+Integrationsseite, ob er die Nachrichten erhält, die Gladys ihm sendet:
+
+- **Dein API-Schlüssel**: ein Schlüssel DEINES Prowl-Kontos. Leer lassen, um
+  nichts zu erhalten.
+- **Priorität deiner Nachrichten**: „Standard der Integration“ oder eine eigene
+  Priorität.
+
+Die Nachrichten, die Gladys einem Benutzer sendet, gehen nur an seinen
+Schlüssel, nie an die API-Schlüssel für Szenen.
+
+**Prioritäten**: Prowl kennt fünf, von Sehr niedrig bis Notfall. Was jede
+bewirkt (Ton, Vibration, Nicht stören), stellst du in der Prowl-App ein; dort
+kann Notfall die Ruhezeiten umgehen.
+
+## Was Gladys sendet
+
+- **Nachrichten an einen Benutzer**: eine Szenenaktion „Nachricht senden“, die
+  Antworten von Gladys, ihre Systemnachrichten. Die erste Zeile wird zur
+  Überschrift der Benachrichtigung, der Rest zu ihrem Text.
+- **Bilder**: Prowl zeigt keine Bilder. Wenn Gladys ein Kamerabild sendet, geht
+  der Text mit einem Hinweis, dass das Bild nicht gesendet wurde.
+- **Längen**: Prowl nimmt eine Überschrift von 1.024 Bytes und einen Text von
+  10.000 Bytes; ein längerer Text wird mit „…“ gekürzt.
+
+## Dashboard
+
+Das Widget **Prowl** zeigt:
+
+- ob die Prowl-API antwortet;
+- die verbleibenden Aufrufe im Stundenkontingent von Prowl, orange ab der
+  Warnschwelle, rot bei null;
+- die Uhrzeit der letzten gesendeten Benachrichtigung;
+- die heute gesendeten und fehlgeschlagenen Benachrichtigungen und den Grund
+  des letzten Fehlers;
+- die letzten von Szenen gesendeten Benachrichtigungen (die Nachrichten, die
+  Gladys einem Benutzer sendet, werden gezählt, nie aufgelistet: Das Widget
+  sieht der ganze Haushalt);
+- eine Schaltfläche **Test senden**.
+
+Die Widget-Einstellungen blenden die Liste und die Schaltfläche aus.
+
+## Szenen
+
+### Auslöser
+
+- **Prowl-Benachrichtigung nicht gesendet**: Eine Nachricht konnte nicht
+  gesendet werden. Filter nach Grund (Prowl nicht erreichbar, API-Schlüssel
+  fehlt oder abgelehnt, Stundenkontingent erreicht, Anbieterschlüssel
+  abgelehnt, Nachricht abgelehnt) und nach Absender (eine Gladys-Nachricht oder
+  die Prowl-Szenenaktion). Variablen: Grund, Absender, Fehler. Höchstens einmal
+  pro Grund alle 15 Minuten.
+- **Prowl-Kontingent niedrig**: Die verbleibenden Aufrufe der Stunde sind auf
+  die Schwelle der Konfiguration gefallen. Er wird einmal ausgelöst, dann erst
+  wieder, nachdem sich das Kontingent erholt hat. Variablen: verbleibende
+  Aufrufe, Stundenlimit, Minuten bis zum Zurücksetzen.
+
+### Aktionen
+
+- **Prowl-Benachrichtigung senden**: ein Titel, eine Nachricht, eine Priorität
+  und ein Link beim Antippen (`https://…`, oder `tel:`, `mailto:`, `sms:`,
+  `maps:`, `shortcuts:`), an die API-Schlüssel für Szenen, in einem Aufruf. Die
+  Szene kann danach ihre Ausgaben prüfen: Benachrichtigung gesendet, erreichte
+  Schlüssel, Fehler. Ohne Titel ist die erste Zeile der Nachricht die
+  Überschrift.
+
+### Szenen-Ideen
+
+- Tür geöffnet, während niemand zu Hause ist: eine Benachrichtigung mit der
+  Priorität Notfall und einem Link zur Kamera.
+- Waschmaschine fertig: eine Benachrichtigung mit der Priorität Mäßig.
+- „Prowl-Benachrichtigung nicht gesendet“ mit dem Grund „Prowl nicht
+  erreichbar“: die Nachricht über einen anderen Kanal senden (Telegram, E-Mail).
+- „Prowl-Kontingent niedrig“: über einen anderen Kanal warnen, dass eine Szene
+  zu viele Benachrichtigungen sendet.
+
+## Fehlerbehebung
+
+- **„API-Schlüssel von Prowl abgelehnt“**: Der Schlüssel wurde widerrufen oder
+  falsch kopiert. Kopiere ihn erneut von prowlapp.com (Settings → API keys).
+- **„ein API-Schlüssel hat nicht 40 Hexadezimalzeichen“**: Ein Schlüssel ist
+  abgeschnitten oder enthält ein anderes Zeichen; Leerzeichen und Kommas trennen
+  nur die Schlüssel.
+- **„Prowl-Kontingent erreicht“**: mehr als 1.000 Aufrufe in der letzten Stunde
+  von der Adresse deiner Internetverbindung, andere Programme mit Prowl
+  inbegriffen. Warte oder registriere einen Anbieterschlüssel.
+- **„Prowl antwortet nicht“**: Prüfe den Internetzugang von Gladys. Die
+  Integration versucht es 30 Sekunden später erneut, dann alle 15 Minuten, und
+  die nächste gesendete Benachrichtigung stellt den Status wieder her.
+- **Keine Benachrichtigung auf dem iPhone, obwohl der Test gelingt**: Prüfe die
+  Mitteilungseinstellungen der Prowl-App und von iOS sowie die
+  Prioritätsfilter der App.
+
+## Grenzen
+
+- Nur Senden: Prowl kann keine Antwort an Gladys zurückgeben.
+- Kein Bild, kein Ton pro Benachrichtigung: Das entscheidet die Prowl-App.
+- Prowl erlaubt 1.000 Aufrufe pro Stunde und Internetadresse; jede
+  Benachrichtigung zählt als ein Aufruf (unabhängig von der Zahl der
+  Schlüssel), jede Schlüsselprüfung ebenfalls. Sind die Schlüssel geprüft, ruft
+  die Integration Prowl nur dann von selbst erneut auf, wenn Prowl nicht
+  geantwortet hat oder das Kontingent erschöpft war.
+- Die Integration nutzt die aktuelle Prowl-API (Version 2, `api.prowl.app`).
+- Nicht mit Prowl verbunden.

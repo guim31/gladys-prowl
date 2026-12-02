@@ -1,0 +1,14 @@
+{
+  "status": 401,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "ratelimit": "limit=1000, remaining=994, reset=3454"
+  },
+  "body": {
+    "code": "invalid_api_key",
+    "status": 401,
+    "instance": "/2/add",
+    "title": "Invalid apikey.",
+    "detail": "None of the supplied apikeys matched an active account."
+  }
+}
