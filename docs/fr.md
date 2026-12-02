@@ -32,7 +32,8 @@ Configuration :
 
 - **Clés API pour les scènes** : les clés des personnes qui reçoivent les
   notifications des scènes et le test. Plusieurs personnes : séparez leurs clés
-  par des virgules.
+  par des virgules. Vide : seules les clés personnelles de « Mon compte »
+  servent.
 - **Nom de l'application** : affiché au-dessus de chaque notification ; Prowl
   regroupe les notifications sous ce nom (Gladys par défaut).
 - **Priorité par défaut** : la priorité des notifications quand rien d'autre
@@ -151,7 +152,8 @@ Les réglages du widget masquent la liste et le bouton.
 - Ni image, ni son choisi par notification : l'appli Prowl décide.
 - Prowl autorise 1 000 appels par heure et par adresse Internet ; chaque
   notification compte pour un appel (quel que soit le nombre de clés), chaque
-  vérification de clé aussi. L'intégration n'appelle jamais Prowl d'elle-même
-  une fois les clés vérifiées.
+  vérification de clé aussi. Une fois les clés vérifiées, l'intégration ne
+  rappelle Prowl d'elle-même que si Prowl n'a pas répondu ou que le quota était
+  épuisé.
 - L'intégration utilise l'API actuelle de Prowl (version 2, `api.prowl.app`).
 - Sans lien avec Prowl.

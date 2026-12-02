@@ -41,6 +41,9 @@ export const ERROR_KINDS = {
 // no": they drive the online / offline state.
 export const UNREACHABLE_KINDS = new Set([ERROR_KINDS.UNREACHABLE, ERROR_KINDS.NOT_PROWL]);
 
+// Prowl answered, but said nothing of the key: verify again later.
+export const TRANSIENT_KINDS = new Set([ERROR_KINDS.THROTTLED, ERROR_KINDS.SERVER_ERROR]);
+
 // Worth a second try with the same idempotency key: Prowl drops the duplicate.
 export const RETRYABLE_KINDS = new Set([ERROR_KINDS.UNREACHABLE, ERROR_KINDS.SERVER_ERROR]);
 

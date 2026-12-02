@@ -32,6 +32,7 @@ Configuration screen:
 
 - **API keys for scenes**: the keys of the people who receive the scene
   notifications and the test. Several people: separate their keys with commas.
+  Empty: only the personal keys of "My account" are used.
 - **Application name**: shown above each notification; Prowl groups the
   notifications by this name (Gladys by default).
 - **Default priority**: the priority of the notifications when nothing else is
@@ -141,7 +142,7 @@ The widget settings hide the list and the button.
 - No image, no sound chosen per notification: the Prowl app decides.
 - Prowl allows 1,000 calls per hour per Internet address; each notification
   counts as one call (whatever the number of keys), each key verification as
-  one too. The integration never calls Prowl on its own once the keys are
-  verified.
+  one too. Once the keys are verified, the integration only calls Prowl again
+  on its own after Prowl failed to answer or ran out of quota.
 - The integration uses the current Prowl API (version 2, `api.prowl.app`).
 - Not affiliated with Prowl.

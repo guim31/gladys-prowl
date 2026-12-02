@@ -65,18 +65,22 @@ test('a reconnection with the same keys spends no call', async (t) => {
   assert.deepEqual(world.fake.connectionStatus, { connected: true });
 });
 
-test('no key, a malformed key, a refused key, a refused provider key: said on the status', async (t) => {
+test('a malformed key, a refused key, a refused provider key: said on the status', async (t) => {
+  // No shared key is not an error: each user may have their own in "My account".
   const world = await createWorld({ config: { ...BASE_CONFIG, api_keys: '' } });
   t.after(() => world.app.stop());
-  assert.deepEqual(world.fake.connectionStatus, { connected: false, message: ERROR_TEXT.no_key });
+  assert.deepEqual(world.fake.connectionStatus, { connected: true });
   assert.equal(world.prowl.calls.length, 0);
+  assert.equal((await world.fake.sendMessage({ api_key: USER_KEY }, { text: 'x' })).success, true);
+  const widget = await world.fake.widgetGet(WIDGET_KEY, { settings: {}, language: 'en' });
+  assert.equal(contentOf(widget).components[0].items[0].value, 'Not configured');
 
   await world.fake.configUpdated({ ...BASE_CONFIG, api_keys: `${KEY_A}, 1234` });
   assert.deepEqual(world.fake.connectionStatus, {
     connected: false,
     message: ERROR_TEXT.malformed_key,
   });
-  assert.equal(world.prowl.calls.length, 0);
+  assert.equal(world.prowl.calls.length, 1, 'only the personal message');
 
   await world.fake.configUpdated({ ...BASE_CONFIG, api_keys: `${KEY_A} ${WRONG_KEY}` });
   assert.deepEqual(world.fake.connectionStatus, {
@@ -89,6 +93,14 @@ test('no key, a malformed key, a refused key, a refused provider key: said on th
     connected: false,
     message: ERROR_TEXT.invalid_provider_key,
   });
+
+  const calls = world.prowl.calls.length;
+  await world.fake.configUpdated({ ...BASE_CONFIG, provider_key: 'not-hex' });
+  assert.deepEqual(world.fake.connectionStatus, {
+    connected: false,
+    message: ERROR_TEXT.invalid_provider_key,
+  });
+  assert.equal(world.prowl.calls.length, calls, 'refused without spending a call');
 
   await world.fake.configUpdated({ ...BASE_CONFIG, provider_key: PROVIDER_KEY.toUpperCase() });
   assert.deepEqual(world.fake.connectionStatus, { connected: true });
@@ -554,4 +566,91 @@ test('a verification of previous keys ending after a new configuration is ignore
     connected: false,
     message: ERROR_TEXT.invalid_key,
   });
+});
+
+// --- Status regressions found in review -------------------------------------
+
+test('a test that fails while Prowl is down keeps the "does not answer" status', async (t) => {
+  const prowl = createFakeProwl();
+  prowl.down = 'ECONNREFUSED';
+  const world = await createWorld({ prowl });
+  t.after(() => world.app.stop());
+  const ack = await world.fake.action(ACTION_KEY, {});
+  assert.equal(ack.success, false);
+  assert.deepEqual(world.fake.connectionStatus, {
+    connected: false,
+    message: ERROR_TEXT.unreachable,
+  });
+  assert.equal(world.timers.pending.length, 1, 'the retry is still there');
+});
+
+test('a key refused before any call does not bring Prowl back online', async (t) => {
+  const prowl = createFakeProwl();
+  prowl.down = 'ECONNREFUSED';
+  const world = await createWorld({ prowl });
+  t.after(() => world.app.stop());
+  await world.fake.sendMessage({ api_key: 'malformed' }, { text: 'x' });
+  assert.equal(world.app.history.server.state, SERVER_STATES.OFFLINE);
+  assert.equal(world.timers.pending.length, 1);
+  assert.equal(world.fake.connectionStatus.connected, false);
+});
+
+test('Prowl back through a personal message: the shared keys are verified then', async (t) => {
+  const prowl = createFakeProwl();
+  prowl.down = 'ENETUNREACH';
+  const world = await createWorld({ prowl, config: { ...BASE_CONFIG, api_keys: WRONG_KEY } });
+  t.after(() => world.app.stop());
+  prowl.down = null;
+  await world.fake.sendMessage({ api_key: USER_KEY }, { text: 'back' });
+  await world.app.check();
+  assert.ok(prowl.calls.filter((call) => call.path === '/2/verify').length >= 2);
+  assert.deepEqual(world.fake.connectionStatus, {
+    connected: false,
+    message: ERROR_TEXT.invalid_key,
+  });
+});
+
+test('a Prowl error or the quota during verification is retried, not kept as a key error', async (t) => {
+  const prowl = createFakeProwl();
+  prowl.overrides.set('/2/verify', {
+    status: 500,
+    headers: { 'content-type': 'application/json' },
+    body: { code: 'server_error', status: 500, title: 'Server error.', detail: 'Oops.' },
+  });
+  const world = await createWorld({ prowl });
+  t.after(() => world.app.stop());
+  assert.deepEqual(world.fake.connectionStatus, {
+    connected: false,
+    message: ERROR_TEXT.server_error,
+  });
+  assert.deepEqual(
+    world.timers.pending.map((timer) => timer.delay),
+    [RETRY_INTERVAL_MS],
+  );
+  prowl.overrides.clear();
+  await world.timers.runAll();
+  assert.deepEqual(world.fake.connectionStatus, { connected: true });
+
+  // Fixing a malformed key while the quota is exhausted says so at once.
+  await world.fake.configUpdated({ ...BASE_CONFIG, api_keys: 'malformed' });
+  prowl.overrides.set('/2/verify', {
+    status: 429,
+    headers: { 'content-type': 'application/json' },
+    body: { code: 'throttled', status: 429, title: 'Throttled.', detail: 'Slow down.' },
+  });
+  await world.fake.configUpdated(BASE_CONFIG);
+  assert.deepEqual(world.fake.connectionStatus, {
+    connected: false,
+    message: ERROR_TEXT.throttled,
+  });
+});
+
+test('a scene delivered to every shared key clears a stale key error', async (t) => {
+  const keys = [KEY_B];
+  const world = await createWorld({ prowl: createFakeProwl({ keys }) });
+  t.after(() => world.app.stop());
+  assert.equal(world.fake.connectionStatus.connected, false);
+  keys.push(KEY_A);
+  await world.fake.sceneAction(SCENE_ACTION_KEY, { message: 'x' });
+  assert.deepEqual(world.fake.connectionStatus, { connected: true });
 });

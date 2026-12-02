@@ -33,7 +33,8 @@ Konfigurationsbildschirm aus:
 
 - **API-Schlüssel für Szenen**: die Schlüssel der Personen, die die
   Szenen-Benachrichtigungen und den Test erhalten. Mehrere Personen: Trenne ihre
-  Schlüssel durch Kommas.
+  Schlüssel durch Kommas. Leer: Nur die persönlichen Schlüssel aus „Mein Konto“
+  werden genutzt.
 - **Name der Anwendung**: wird über jeder Benachrichtigung angezeigt; Prowl
   gruppiert die Benachrichtigungen unter diesem Namen (standardmäßig Gladys).
 - **Standardpriorität**: die Priorität der Benachrichtigungen, wenn nichts
@@ -154,6 +155,7 @@ Die Widget-Einstellungen blenden die Liste und die Schaltfläche aus.
 - Prowl erlaubt 1.000 Aufrufe pro Stunde und Internetadresse; jede
   Benachrichtigung zählt als ein Aufruf (unabhängig von der Zahl der
   Schlüssel), jede Schlüsselprüfung ebenfalls. Sind die Schlüssel geprüft, ruft
-  die Integration Prowl nie von selbst auf.
+  die Integration Prowl nur dann von selbst erneut auf, wenn Prowl nicht
+  geantwortet hat oder das Kontingent erschöpft war.
 - Die Integration nutzt die aktuelle Prowl-API (Version 2, `api.prowl.app`).
 - Nicht mit Prowl verbunden.
