@@ -309,7 +309,9 @@ export function registerHandlers(gladys, options = {}) {
     // when the shared keys are missing.
     client = new ProwlClient({
       request,
-      providerKey: config.provider_key,
+      // A malformed provider key is the configuration error above; personal
+      // messages still go out, without it (Prowl would refuse every call).
+      providerKey: API_KEY_PATTERN.test(config.provider_key) ? config.provider_key : '',
       onRateLimit,
       timeoutMs: ACTION_TIMEOUT_MS,
     });

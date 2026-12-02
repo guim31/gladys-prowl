@@ -252,10 +252,12 @@ export class ProwlClient {
       }
       const error =
         result?.error === 'invalid_api_key'
-          ? new ProwlError(ERROR_KINDS.INVALID_KEY, 'API key refused')
+          ? new ProwlError(ERROR_KINDS.INVALID_KEY, 'API key refused', { status: 200 })
           : new ProwlError(
               ERROR_KINDS.SERVER_ERROR,
               `Prowl could not deliver (${shorten(String(result?.error ?? 'no result'), 60)})`,
+              // The answer itself came: Prowl is up, only this key failed.
+              { status: 200 },
             );
       return { apiKey, sent: false, error };
     });

@@ -654,3 +654,26 @@ test('a scene delivered to every shared key clears a stale key error', async (t)
   await world.fake.sceneAction(SCENE_ACTION_KEY, { message: 'x' });
   assert.deepEqual(world.fake.connectionStatus, { connected: true });
 });
+
+test('a 200 with one key refused proves Prowl answers; a malformed provider key is left out', async (t) => {
+  const prowl = createFakeProwl();
+  prowl.down = 'ECONNREFUSED';
+  const world = await createWorld({
+    prowl,
+    config: { ...BASE_CONFIG, api_keys: `${KEY_A},${WRONG_KEY}` },
+  });
+  t.after(() => world.app.stop());
+  prowl.down = null;
+  const ack = await world.fake.sceneAction(SCENE_ACTION_KEY, { message: 'x' });
+  assert.equal(ack.data.outputs.sent_count, 1);
+  assert.equal(world.app.history.server.state, SERVER_STATES.ONLINE);
+  assert.deepEqual(world.fake.connectionStatus, {
+    connected: false,
+    message: ERROR_TEXT.invalid_key,
+  });
+
+  await world.fake.configUpdated({ ...BASE_CONFIG, provider_key: 'abc' });
+  const message = await world.fake.sendMessage({ api_key: USER_KEY }, { text: 'still' });
+  assert.equal(message.success, true);
+  assert.equal(prowl.calls.at(-1).json.providerkey, undefined);
+});
