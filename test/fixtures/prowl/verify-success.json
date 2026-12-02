@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "ratelimit": "limit=1000, remaining=989, reset=3450"
+  },
+  "body": {
+    "valid": true
+  }
+}

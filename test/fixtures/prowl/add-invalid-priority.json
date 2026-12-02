@@ -1,0 +1,21 @@
+{
+  "status": 400,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "ratelimit": "limit=1000, remaining=993, reset=3454"
+  },
+  "body": {
+    "code": "invalid_parameters",
+    "status": 400,
+    "instance": "/2/add",
+    "title": "One or more parameters failed validation.",
+    "detail": "1 parameter(s) failed validation.",
+    "invalid_params": [
+      {
+        "name": "priority",
+        "reason": "Invalid value for enum",
+        "pointer": "/priority"
+      }
+    ]
+  }
+}

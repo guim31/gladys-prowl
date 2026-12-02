@@ -1,67 +1,157 @@
-# Template de démonstration
+# Prowl
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Recevez les messages de Gladys sur votre iPhone avec [Prowl](https://www.prowlapp.com),
+l'appli de notifications push pour iOS : les messages de vos scènes, les
+réponses de Gladys et ses messages système, ainsi que des notifications avec
+titre, priorité et lien depuis vos scènes.
 
-## Ce que vous obtenez
+> **Développée sans le matériel : vos retours sont les bienvenus.** Cette
+> intégration a été testée contre la vraie API de Prowl (clés refusées, erreurs
+> de validation, en-tête de quota), mais sans compte Prowl, sans iPhone ni
+> installation réelle de Gladys : l'envoi réussi a été testé contre une API
+> simulée d'après la description officielle de Prowl. Si quelque chose ne
+> fonctionne pas comme décrit, dites-le sur le
+> [forum de Gladys](https://community.gladysassistant.com) ou dans les
+> [issues](https://github.com/guim31/gladys-prowl/issues).
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Ce qu'il vous faut
+
+- Gladys Assistant 5.1.0 ou plus récent, avec un accès à Internet.
+- L'appli **Prowl** sur chaque iPhone (ou iPad) qui reçoit les notifications,
+  depuis l'App Store, connectée à un compte Prowl.
+- Une **clé API** de chaque compte Prowl : sur [prowlapp.com](https://www.prowlapp.com),
+  connectez-vous, puis **Settings → API keys**, et générez-en une. Une clé fait
+  40 caractères (chiffres et lettres de a à f). Créez une clé par usage : vous
+  pourrez la révoquer sans toucher aux autres.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+Installez l'intégration depuis **Intégrations → Installer depuis GitHub** avec
+l'adresse `https://github.com/guim31/gladys-prowl`, puis remplissez son écran
+Configuration :
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+- **Clés API pour les scènes** : les clés des personnes qui reçoivent les
+  notifications des scènes et le test. Plusieurs personnes : séparez leurs clés
+  par des virgules.
+- **Nom de l'application** : affiché au-dessus de chaque notification ; Prowl
+  regroupe les notifications sous ce nom (Gladys par défaut).
+- **Priorité par défaut** : la priorité des notifications quand rien d'autre
+  n'est choisi (voir plus bas).
+- **Clé fournisseur (facultative)** : seulement si vous en avez enregistré une
+  sur prowlapp.com ; elle relève le quota de 1 000 appels par heure. Sinon,
+  laissez vide.
+- **Seuil d'alerte du quota** : le déclencheur « Quota Prowl bas » se déclenche
+  quand les appels restants de l'heure tombent à ce nombre (100 par défaut, 0 :
+  jamais).
+- **Langue des textes de l'intégration** : les erreurs de l'action de scène, la
+  notification de test et la mention ajoutée à un message dont l'image n'a pas
+  pu suivre.
 
-## Actions
+À l'enregistrement, l'intégration vérifie chaque clé auprès de Prowl : le statut
+de connexion de la page dit si elles sont acceptées. Cliquez ensuite sur
+**Envoyer une notification de test** : une notification part vers les clés API
+pour les scènes, et la réponse indique combien d'appels restent cette heure-ci.
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+**Mon compte** : chaque utilisateur de Gladys décide, dans le bloc « Mon
+compte » de la page de l'intégration, s'il reçoit les messages que Gladys lui
+envoie :
 
-## Scènes
+- **Votre clé API** : une clé de VOTRE compte Prowl. Laissez vide pour ne rien
+  recevoir.
+- **Priorité de vos messages** : « Par défaut de l'intégration » ou une
+  priorité à vous.
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+Les messages que Gladys envoie à un utilisateur partent vers sa seule clé,
+jamais vers les clés API pour les scènes.
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+**Priorités** : Prowl en a cinq, de Très basse à Urgence. L'effet de chacune
+(son, vibration, Ne pas déranger) se règle dans l'appli Prowl ; Urgence peut y
+être autorisée à passer les heures calmes.
+
+## Ce que Gladys envoie
+
+- **Messages à un utilisateur** : une action de scène « Envoyer un message »,
+  les réponses de Gladys, ses messages système. La première ligne devient le
+  titre de la notification, le reste son texte.
+- **Images** : Prowl n'affiche pas d'image. Quand Gladys envoie une image de
+  caméra, le texte part avec une mention indiquant que l'image n'a pas été
+  transmise.
+- **Longueurs** : Prowl accepte un titre de 1 024 octets et un texte de 10 000
+  octets ; un texte plus long est coupé avec « … ».
 
 ## Tableau de bord
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+Le widget **Prowl** affiche :
+
+- si l'API de Prowl répond ;
+- les appels restants du quota horaire de Prowl, en orange une fois le seuil
+  d'alerte atteint, en rouge à zéro ;
+- l'heure de la dernière notification envoyée ;
+- les notifications envoyées et en échec aujourd'hui, et la raison du dernier
+  échec ;
+- les dernières notifications envoyées par les scènes (les messages que Gladys
+  envoie à un utilisateur sont comptés, jamais listés : le widget est vu par
+  toute la maison) ;
+- un bouton **Envoyer un test**.
+
+Les réglages du widget masquent la liste et le bouton.
+
+## Scènes
+
+### Déclencheurs
+
+- **Notification Prowl non envoyée** : un message n'a pas pu être envoyé.
+  Filtre sur la raison (Prowl injoignable, clé API absente ou refusée, quota
+  horaire atteint, clé fournisseur refusée, message refusé) et sur l'origine
+  (un message de Gladys ou l'action de scène Prowl). Variables : raison,
+  origine, erreur. Au plus une fois par raison toutes les 15 minutes.
+- **Quota Prowl bas** : les appels restants de l'heure sont tombés au seuil de
+  la configuration. Il se déclenche une fois, puis seulement après que le quota
+  est remonté. Variables : appels restants, limite horaire, minutes avant la
+  remise à zéro.
+
+### Actions
+
+- **Envoyer une notification Prowl** : un titre, un message, une priorité et un
+  lien ouvert d'un toucher (`https://…`, ou `tel:`, `mailto:`, `sms:`, `maps:`,
+  `shortcuts:`), vers les clés API pour les scènes, en un seul appel. La scène
+  peut ensuite tester ses sorties : notification envoyée, clés atteintes,
+  erreur. Sans titre, la première ligne du message sert de titre.
+
+### Idées de scènes
+
+- Porte ouverte en votre absence : une notification de priorité Urgence avec un
+  lien vers la caméra.
+- Machine à laver terminée : une notification de priorité Modérée.
+- « Notification Prowl non envoyée » avec la raison « Prowl injoignable » :
+  envoyer le message par un autre canal (Telegram, e-mail).
+- « Quota Prowl bas » : prévenir par un autre canal qu'une scène envoie trop de
+  notifications.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **« clé API refusée par Prowl »** : la clé a été révoquée ou mal recopiée.
+  Recopiez-la depuis prowlapp.com (Settings → API keys).
+- **« une clé API ne fait pas 40 caractères hexadécimaux »** : une clé est
+  coupée ou contient un autre caractère ; espaces et virgules ne servent qu'à
+  séparer les clés.
+- **« quota Prowl atteint »** : plus de 1 000 appels dans la dernière heure
+  depuis l'adresse de votre connexion Internet, autres programmes utilisant
+  Prowl compris. Attendez, ou enregistrez une clé fournisseur.
+- **« Prowl ne répond pas »** : vérifiez l'accès à Internet de Gladys.
+  L'intégration réessaie 30 secondes plus tard, puis toutes les 15 minutes, et
+  la prochaine notification envoyée rétablit le statut.
+- **Aucune notification sur l'iPhone alors que le test réussit** : vérifiez les
+  réglages de notifications de l'appli Prowl et d'iOS, et les filtres de
+  priorité de l'appli.
+
+## Limites
+
+- Envoi seulement : Prowl ne peut pas renvoyer de réponse à Gladys.
+- Ni image, ni son choisi par notification : l'appli Prowl décide.
+- Prowl autorise 1 000 appels par heure et par adresse Internet ; chaque
+  notification compte pour un appel (quel que soit le nombre de clés), chaque
+  vérification de clé aussi. L'intégration n'appelle jamais Prowl d'elle-même
+  une fois les clés vérifiées.
+- L'intégration utilise l'API actuelle de Prowl (version 2, `api.prowl.app`).
+- Sans lien avec Prowl.

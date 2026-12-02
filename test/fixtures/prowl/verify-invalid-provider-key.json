@@ -1,0 +1,13 @@
+{
+  "status": 401,
+  "headers": {
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "code": "invalid_provider_key",
+    "status": 401,
+    "instance": "/2/verify",
+    "title": "Invalid provider key.",
+    "detail": "Invalid provider key."
+  }
+}
